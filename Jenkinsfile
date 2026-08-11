@@ -4,6 +4,8 @@ pipeline {
 
     environment {
         NAMESPACE = 'nginx'
+        KUBECONFIG = '/var/lib/jenkins/.kube/config'
+        PATH = "/usr/local/bin:${env.PATH}"
     }
 
     stages {
@@ -17,9 +19,10 @@ pipeline {
         stage('Verify Kubernetes') {
             steps {
                 sh '''
-                    echo "Checking Kubernetes connection..."
-                    kubectl cluster-info
+                    echo "Checking Kubernetes..."
+                    kubectl config current-context
                     kubectl get nodes
+                    kubectl cluster-info
                 '''
             }
         }
@@ -80,9 +83,6 @@ pipeline {
                     echo "===== PODS ====="
                     kubectl get pods -n ${NAMESPACE}
 
-                    echo "===== DEPLOYMENT ====="
-                    kubectl get deployment -n ${NAMESPACE}
-
                     echo "===== SERVICES ====="
                     kubectl get svc -n ${NAMESPACE}
 
@@ -94,13 +94,12 @@ pipeline {
     }
 
     post {
-
         success {
-            echo 'Kubernetes deployment completed successfully.'
+            echo 'Deployment successful!'
         }
 
         failure {
-            echo 'Kubernetes deployment failed.'
+            echo 'Deployment failed!'
         }
     }
-}   
+} 
